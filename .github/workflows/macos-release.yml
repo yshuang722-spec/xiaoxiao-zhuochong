@@ -1,0 +1,32 @@
+name: Build 小小桌宠2 for Mac
+on:
+  push:
+    branches: [build/macos-v1.1.0]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - name: Package the Apple Silicon application
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=xiaoxiao2-v1.1.0
+          pkg=xiaoxiao2-v1.1.0-macos-arm64-community-preview.zip
+          gh release download "$tag" -p "$pkg"
+          echo "d2cd4bcd3bf06c38cdb203448ede2ed3390e4c6c0a455858600b6f1d0f66c20b  $pkg" | shasum -a 256 -c -
+          mkdir unpack image
+          ditto -x -k "$pkg" unpack
+          mv 'unpack/小小桌宠2.app' image/
+          app='image/小小桌宠2.app'
+          rm "$app/Contents/Resources/使用说明.txt"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ln -s /Applications image/Applications
+          dmg=xiaoxiao2-v1.1.0-macos-arm64.dmg
+          hdiutil create -volname 小小桌宠2 -srcfolder image -format UDZO "$dmg"
+          hdiutil verify "$dmg"
+          gh release upload "$tag" "$dmg#小小桌宠2 Mac 版（Apple 芯片）"
