@@ -1,6 +1,6 @@
 # 手机版构建
 
-这里只有源码。角色视频和 `catalog.json` 在发布页的 `xiaoxiao2-android-v0.4.8-source.zip` 里（解压后是完整工程：`AndroidManifest.xml`、`res/`、`src/`、`assets/`），想自己构建的话用那个包最省事。
+请使用当前分支 `xiaoxiao2/android/` 下的 `src/`、`res/` 和 `AndroidManifest.xml`。角色视频和 `catalog.json` 不在当前分支，需从[发布页](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0)下载 `xiaoxiao2-android-v0.4.8-source.zip`，按同页的 `SHA256.txt` 校验后，**只复制解压后的 `assets/`** 到当前工程。不要拿旧 ZIP 的代码或清单覆盖当前分支，否则不会包含本机 API 适配。
 
 需要 Android SDK（build-tools 36、android-34 平台）和 JDK 17。步骤：
 
@@ -9,6 +9,8 @@
 3. `d8 --lib android.jar --min-api 26` 转成 `classes.dex`。
 4. `aapt package -f -M AndroidManifest.xml -I android.jar -A assets -S res -0 mp4 -F unsigned.apk`，再 `aapt add unsigned.apk classes.dex`。
 5. `zipalign -f 4` 对齐，用你自己的密钥 `apksigner sign` 签名。
+
+如需与正式版并排安装，保持第 1 步生成 `R` 时的源码命名空间不变，仅在第 4 步打包 APK 时加上 `--rename-manifest-package com.xiaoxiao2.pet.localapitest`，用醒目的测试版名称和单独的测试密钥签名。正式 v0.4.8 APK 的应用 ID 是 `com.xiaoxiao2.pet.mobile`，与源码清单里的资源命名空间不同；上述测试包不用于覆盖正式版。
 
 视频资源不要压缩（`-0 mp4`），否则播放器无法按偏移读取。角色素材格式和贴边停靠素材的做法见 `src/com/xiaoxiao/pet/Data.java` 与 catalog 里的 `dock` / `dockWave` 字段（贴边两段点击用 `dockWave2` / `dockHold`）。
 
