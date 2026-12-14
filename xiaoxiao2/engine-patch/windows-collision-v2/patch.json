@@ -1,0 +1,864 @@
+{
+  "format": 1,
+  "files": {
+    "index.html": {
+      "base": "9fb90d35b7eac3d8d9a4f9388231b0f086d423e6e78727876e80bcc64d6b3c67",
+      "result": "532bd2cc2c33e8469dbd28e48531c5114f66de3d3f1dc0bbec3eac43e6e04885",
+      "edits": [
+        {
+          "at": 173,
+          "remove": 0,
+          "insert": [
+            "    <script src=\"./collision-frame.js\"></script>\n"
+          ]
+        }
+      ]
+    },
+    "main.js": {
+      "base": "aa64faf795169145184fa60a6484d7a8367263ca4bff65d564a3f1f565b764af",
+      "result": "f9860bc5f14004ea7a0f0a996e4c95f409e0f2459bda647571fd551717a3ccc5",
+      "edits": [
+        {
+          "at": 338,
+          "remove": 6,
+          "insert": [
+            "// A renderer reload resets its preload state, including its last collision impact.\n"
+          ]
+        },
+        {
+          "at": 345,
+          "remove": 1,
+          "insert": [
+            "const { connectRole, startBroker } = require('./collision-link.cjs');\n",
+            "const flightPresenters = new WeakMap();\n",
+            "let motionGeometry = 0;\n",
+            "const suspendedEpochs = new WeakMap();\n"
+          ]
+        },
+        {
+          "at": 347,
+          "remove": 0,
+          "insert": [
+            "function publishPetState(petId, win) {\n",
+            "  const state = petStates.get(petId);\n",
+            "  if (state && state.size > 0 && win && !win.isDestroyed()) {\n",
+            "    collisionLinks.get(petId)?.publish({ ...state, held: !!inputBusy.get(win.id) });\n",
+            "  }\n",
+            "}\n"
+          ]
+        },
+        {
+          "at": 348,
+          "remove": 4,
+          "insert": [
+            "  const contents = win.webContents;\n",
+            "  const log = roleLogs.get(contents.id);\n",
+            "  function start() {\n",
+            "    if (win.isDestroyed() || contents.isDestroyed() || collisionLinks.has(petId)) return;\n",
+            "    const link = connectRole({ id: petId,\n",
+            "      onHit: hit => {\n",
+            "        if (!win.isDestroyed() && !contents.isDestroyed() && collisionLinks.get(petId) === link &&\n",
+            "            petStates.get(petId)?.rendererEpoch === hit.rendererEpoch && !suspendedEpochs.has(win)) {\n",
+            "          contents.send('pet:hit', hit);\n",
+            "        }\n",
+            "      },\n",
+            "      onStatus: connected => log?.record('碰撞通信状态', { connected }),\n",
+            "    });\n",
+            "    collisionLinks.set(petId, link);\n",
+            "    publishPetState(petId, win);\n",
+            "  }\n",
+            "  function reset() {\n",
+            "    collisionLinks.get(petId)?.close();\n",
+            "    collisionLinks.delete(petId);\n",
+            "    petStates.delete(petId);\n",
+            "    flightPresenters.get(win)?.stop();\n",
+            "    lastRequestedBounds.delete(win.id);\n",
+            "    inputBusy.delete(win.id);\n",
+            "    inputRegions.delete(win.id);\n",
+            "  }\n",
+            "  function suspend() {\n",
+            "    const epoch=petStates.get(petId)?.rendererEpoch;\n",
+            "    if (epoch != null) suspendedEpochs.set(win,epoch);\n",
+            "    reset();\n",
+            "  }\n",
+            "  contents.on('did-start-navigation', (event, _url, isInPlace, isMainFrame) => {\n",
+            "    if ((event.isMainFrame ?? isMainFrame) && !(event.isSameDocument ?? isInPlace)) suspend();\n"
+          ]
+        },
+        {
+          "at": 353,
+          "remove": 2,
+          "insert": [
+            "  contents.on('did-finish-load', start);\n",
+            "  contents.on('render-process-gone', suspend);\n",
+            "  win.once('closed', reset);\n",
+            "  start();\n"
+          ]
+        },
+        {
+          "at": 357,
+          "remove": 9,
+          "insert": [
+            "function acceptsRendererEpoch(win,petId,epoch) {\n",
+            "  if (!win || win.isDestroyed() || !petId || !Number.isFinite(epoch)) return false;\n",
+            "  const suspended=suspendedEpochs.get(win), prior=petStates.get(petId);\n",
+            "  return (suspended == null || epoch > suspended) && (!prior || epoch >= prior.rendererEpoch);\n"
+          ]
+        },
+        {
+          "at": 367,
+          "remove": 2,
+          "insert": []
+        },
+        {
+          "at": 370,
+          "remove": 5,
+          "insert": [
+            "  const win=windows.get(petId), epoch=partial.rendererEpoch;\n",
+            "  if (!acceptsRendererEpoch(win,petId,epoch)) return;\n",
+            "  suspendedEpochs.delete(win);\n",
+            "  const prior=petStates.get(petId);\n",
+            "  const prev=prior?.rendererEpoch === epoch ? prior :\n",
+            "    { x:0, y:0, vx:0, vy:0, size:0, bottomPad:0, impact:0, rendererEpoch:epoch };\n",
+            "  petStates.set(petId, { ...prev, ...partial });\n",
+            "  publishPetState(petId,win);\n"
+          ]
+        },
+        {
+          "at": 609,
+          "remove": 0,
+          "insert": [
+            "    if (process.platform === 'win32' && FORCED_SCALE === 1) {\n",
+            "      const restore = () => {\n",
+            "        const rect = lastRequestedBounds.get(win.id);\n",
+            "        if (rect && !win.isDestroyed()) win.setContentBounds(rect, false);\n",
+            "      };\n",
+            "      const presenter = require('./flight-presenter.cjs').createFlightPresenter(win, restore);\n",
+            "      flightPresenters.set(win, presenter);\n",
+            "      win.webContents.on('render-process-gone', () => presenter.stop());\n",
+            "      win.once('closed', () => presenter.close());\n",
+            "    }\n"
+          ]
+        },
+        {
+          "at": 744,
+          "remove": 0,
+          "insert": [
+            "  // The desktop controller can own the broker in legacy mode. The versioned\n",
+            "  // collision channel in this helper is deliberately isolated from that v1 channel.\n",
+            "  const maskBroker = startBroker();\n",
+            "  maskBroker.ready.catch(error => console.error('[collision-mask]', error.message));\n",
+            "  app.once('before-quit', () => { void maskBroker.close(); });\n"
+          ]
+        },
+        {
+          "at": 749,
+          "remove": 1,
+          "insert": [
+            "    const petId = win && [...windows.keys()].find(id => windows.get(id) === win);\n",
+            "    if (!acceptsRendererEpoch(win,petId,bounds?.rendererEpoch)) return;\n"
+          ]
+        },
+        {
+          "at": 759,
+          "remove": 5,
+          "insert": [
+            "    const prev = lastRequestedBounds.get(win.id);\n",
+            "    const presenter = flightPresenters.get(win);\n",
+            "    const unchangedSize = prev && prev.width === rect.width && prev.height === rect.height;\n",
+            "    const validMotion = bounds.flying && [bounds.pad, bounds.padY, bounds.size, bounds.vx, bounds.vy, bounds.frameTime].every(Number.isFinite);\n",
+            "    lastRequestedBounds.set(win.id, rect);\n",
+            "    const presented = unchangedSize && validMotion && presenter?.move(rect, bounds,\n",
+            "      x + bounds.pad + bounds.size / 2, y + bounds.padY + bounds.size * 9 / 32);\n",
+            "    const stopped = !presented && presenter?.stop();\n",
+            "    if (!unchangedSize) win.setContentBounds(rect, false);\n",
+            "    else if (!presented && (stopped || prev.x !== rect.x || prev.y !== rect.y)) win.setPosition(rect.x, rect.y, false);\n"
+          ]
+        },
+        {
+          "at": 766,
+          "remove": 1,
+          "insert": []
+        },
+        {
+          "at": 784,
+          "remove": 0,
+          "insert": [
+            "        geometry: motionGeometry,\n",
+            "        rendererEpoch: bounds.rendererEpoch,\n",
+            "        impact: bounds.impact || 0,\n",
+            "        sampleAt: bounds.sampleAt,\n"
+          ]
+        },
+        {
+          "at": 790,
+          "remove": 2,
+          "insert": [
+            "  ipcMain.on('pet:collision-shape', (event, packet) => {\n"
+          ]
+        },
+        {
+          "at": 793,
+          "remove": 24,
+          "insert": [
+            "    const petId = win && [...windows.keys()].find(id => windows.get(id) === win);\n",
+            "    if (petId && packet) updatePetState(petId, { shape:packet.shape, rendererEpoch:packet.rendererEpoch });\n"
+          ]
+        },
+        {
+          "at": 836,
+          "remove": 1,
+          "insert": [
+            "  ipcMain.on('pet:input-busy', (event, packet) => {\n"
+          ]
+        },
+        {
+          "at": 838,
+          "remove": 4,
+          "insert": [
+            "    const petId = win && [...windows.keys()].find(id => windows.get(id) === win);\n",
+            "    const epoch = packet?.rendererEpoch;\n",
+            "    if (!acceptsRendererEpoch(win,petId,epoch)) return;\n",
+            "    inputBusy.set(win.id, !!packet.busy);\n",
+            "    updatePetState(petId, {rendererEpoch:epoch});\n"
+          ]
+        },
+        {
+          "at": 901,
+          "remove": 0,
+          "insert": [
+            "    motionGeometry++;\n"
+          ]
+        }
+      ]
+    },
+    "preload.js": {
+      "base": "fcca9619fe6017ddd897517a9fecff9f57758277344360155ea7f25b3d4b2bb0",
+      "result": "eee3079df88ed1efbccf2e060f450488f1d49a4ada151c2419d957b0d0042a80",
+      "edits": [
+        {
+          "at": 20,
+          "remove": 0,
+          "insert": [
+            "let currentImpact = 0;\n",
+            "const rendererEpoch = performance.timeOrigin;\n"
+          ]
+        },
+        {
+          "at": 25,
+          "remove": 2,
+          "insert": [
+            "  setBounds(x, y, width, height, boxX, boxY, size, bottomPad, vx, vy, collisionEnabled, flying, pad, padY, ceilingContact) {\n",
+            "    ipcRenderer.send('pet:set-bounds', { x, y, width, height, boxX, boxY, size, bottomPad, vx, vy, collisionEnabled, flying, pad, padY, ceilingContact, frameTime: performance.now(), sampleAt: performance.timeOrigin + performance.now(), impact: currentImpact, rendererEpoch });\n"
+          ]
+        },
+        {
+          "at": 33,
+          "remove": 1,
+          "insert": [
+            "    ipcRenderer.send('pet:input-busy', {busy:!!busy,rendererEpoch});\n"
+          ]
+        },
+        {
+          "at": 43,
+          "remove": 9,
+          "insert": [
+            "  setCollisionShape(shape) { ipcRenderer.send('pet:collision-shape', {shape, rendererEpoch}); },\n"
+          ]
+        },
+        {
+          "at": 53,
+          "remove": 1,
+          "insert": [
+            "    const receive = (event, payload) => {\n",
+            "      if (payload?.rendererEpoch !== rendererEpoch) return;\n",
+            "      currentImpact = payload.impact;\n",
+            "      cb(payload);\n",
+            "    };\n",
+            "    ipcRenderer.on('pet:hit', receive);\n",
+            "    return () => ipcRenderer.removeListener('pet:hit', receive);\n"
+          ]
+        }
+      ]
+    },
+    "renderer.js": {
+      "base": "7a473d3d56711106479e0cd26db1348144cc3748f9a53e7aaed94cc1706871d0",
+      "result": "8e5fe2f9b925159ce485f5f3ab96e55c94ac3614d7c0eb7d07af362b7876f403",
+      "edits": [
+        {
+          "at": 121,
+          "remove": 0,
+          "insert": [
+            "    const oldX = VIEW.x, oldY = VIEW.y, oldW = VIEW.w, oldH = VIEW.h;\n"
+          ]
+        },
+        {
+          "at": 122,
+          "remove": 1,
+          "insert": [
+            "    for (const s of sprites) {\n",
+            "      const dx = oldX - VIEW.x, dy = oldY - VIEW.y;\n",
+            "      s.pos = { x:s.pos.x + dx, y:s.pos.y + dy };\n",
+            "      if (s.throwState) { s.throwState.x += dx; s.throwState.y += dy; }\n",
+            "      if (s.dragState.active) { s.dragState.petX += dx; s.dragState.petY += dy; }\n",
+            "      if (s.dragTarget) { s.dragTarget.x += dx; s.dragTarget.y += dy; }\n",
+            "      if (s.customPos && VIEW.w > 0 && VIEW.h > 0) {\n",
+            "        s.customPos = { rx:(s.customPos.rx*oldW+dx)/VIEW.w, ry:(s.customPos.ry*oldH+dy)/VIEW.h };\n",
+            "      }\n",
+            "      s.relayout();\n",
+            "    }\n"
+          ]
+        }
+      ]
+    },
+    "sprite.js": {
+      "base": "451f0bd9067d4d2ede80dc68e106271b4b967e3039205d975dd7ed161294de9e",
+      "result": "f08e9711f3874992aa39c6c0155e20795f3e02e8d605c5e3c70e5bbba06f901b",
+      "edits": [
+        {
+          "at": 176,
+          "remove": 0,
+          "insert": [
+            "    if (window.petBridge?.setCollisionShape && typeof this.videoA.requestVideoFrameCallback === 'function') {\n",
+            "      const sampler = new PetCollisionFrame(this.el, (shape, failure) => {\n",
+            "        if (failure) return this.sendFallbackShape();\n",
+            "        this.shapeFallbackKey = '';\n",
+            "        if (this.physics?.petCollision) window.petBridge.setCollisionShape(shape);\n",
+            "      });\n",
+            "      if (sampler.context) this.collisionFrame = sampler;\n",
+            "    }\n"
+          ]
+        },
+        {
+          "at": 224,
+          "remove": 29,
+          "insert": [
+            "    this.removeHit = window.petBridge?.onPetHit((payload) => {\n",
+            "      if (![payload.vx, payload.vy, payload.x, payload.y].every(Number.isFinite)) return;\n",
+            "      this.logRuntime('角色碰撞', { peer: payload.peer, vx: payload.vx, vy: payload.vy, dx: payload.dx, dy: payload.dy });\n",
+            "      this.onDeskHit(toLocal(payload.vx), toLocal(payload.vy), toLocal(payload.x) - VIEW.x, toLocal(payload.y) - VIEW.y);\n",
+            "    });\n"
+          ]
+        },
+        {
+          "at": 256,
+          "remove": 0,
+          "insert": [
+            "    this.removeHit?.();\n",
+            "    this.collisionFrame?.stop();\n"
+          ]
+        },
+        {
+          "at": 271,
+          "remove": 1,
+          "insert": [
+            "    this.stopThrow(false);\n"
+          ]
+        },
+        {
+          "at": 283,
+          "remove": 1,
+          "insert": [
+            "  sendFallbackShape() {\n",
+            "    if (!window.petBridge?.setCollisionShape || !this.physics?.petCollision) return;\n",
+            "    const size = toScreen(this.size), pad = toScreen(this.bottomPad);\n",
+            "    const key = size + ':' + pad;\n",
+            "    if (this.shapeFallbackKey === key) return;\n",
+            "    this.shapeFallbackKey = key;\n",
+            "    window.petBridge.setCollisionShape({\n",
+            "      x:size*200/640, y:pad+size*50/640, w:size*240/640, h:size*285/640,\n",
+            "      cols:1, rows:1, runs:'AAAB', flip:false,\n",
+            "    });\n",
+            "  }\n",
+            "  sendBounds(px, py, ceilingContact = false) {\n",
+            "    if (!this.collisionFrame?.video) this.sendFallbackShape();\n",
+            "    else this.collisionFrame.updateLayout();\n"
+          ]
+        },
+        {
+          "at": 296,
+          "remove": 2,
+          "insert": [
+            "        toScreen(this.pos.x + VIEW.x), // 固定使用桌面绝对坐标，避免显示器原点变化引发假碰撞\n",
+            "        toScreen(this.pos.y + VIEW.y),\n"
+          ]
+        },
+        {
+          "at": 304,
+          "remove": 0,
+          "insert": [
+            "        toScreen(this.margin.l), toScreen(this.margin.t), ceilingContact,\n"
+          ]
+        },
+        {
+          "at": 349,
+          "remove": 1,
+          "insert": [
+            "      this.space.ceilingInset = null;\n",
+            "    }\n",
+            "    const frame = this.collisionFrame;\n",
+            "    let inset = frame?.contactTop ?? this.size * CONFIG.topInsetRatio;\n",
+            "    if (frame?.previousVideo && frame.previousContactTop != null && performance.now() < frame.handoffUntil &&\n",
+            "        frame.previousVideo.classList.contains('is-front')) {\n",
+            "      inset = Math.min(inset, frame.previousContactTop);\n",
+            "    }\n",
+            "    if (inset !== this.space.ceilingInset) {\n",
+            "      this.space.bounds.forEach((b, i) => { b.minY = AREAS[i].y - inset; });\n",
+            "      this.space.ceilingInset = inset;\n"
+          ]
+        },
+        {
+          "at": 438,
+          "remove": 1,
+          "insert": [
+            "    const animationUrl = this.assetBase + encodeURIComponent(next) + (S.ANIMATION_EXT || '.webm') + assetRevision;\n",
+            "    // Keep legacy HTTP playback working when the asset host does not allow readable canvas sampling.\n",
+            "    if (this.collisionFrame && !this.mediaWithoutCors) el.crossOrigin = 'anonymous';\n",
+            "    else el.removeAttribute('crossorigin');\n",
+            "    el.src = animationUrl;\n"
+          ]
+        },
+        {
+          "at": 456,
+          "remove": 0,
+          "insert": [
+            "      if (gen === this.gen && this.pending?.gen === gen && el.crossOrigin === 'anonymous' && !BRIDGE && !this.mediaWithoutCors) {\n",
+            "        this.mediaWithoutCors = true;\n",
+            "        el.removeAttribute('crossorigin');\n",
+            "        el.src = animationUrl;\n",
+            "        el.load();\n",
+            "        return;\n",
+            "      }\n"
+          ]
+        },
+        {
+          "at": 498,
+          "remove": 0,
+          "insert": [
+            "      if (this.collisionFrame && el.crossOrigin === 'anonymous') this.collisionFrame.watch(el);\n",
+            "      else {\n",
+            "        this.collisionFrame?.stop();\n",
+            "        this.sendFallbackShape();\n",
+            "      }\n"
+          ]
+        },
+        {
+          "at": 829,
+          "remove": 1,
+          "insert": [
+            "  stopThrow(publish = true) {\n",
+            "    const wasFlying = !!this.throwState;\n"
+          ]
+        },
+        {
+          "at": 836,
+          "remove": 0,
+          "insert": [
+            "    if (publish && wasFlying) this.sendBounds(this.pos.x, this.pos.y);\n"
+          ]
+        },
+        {
+          "at": 847,
+          "remove": 2,
+          "insert": [
+            "    this.throwState = { x: px, y: py, vx, vy };\n",
+            "    this.throwTime = performance.now();\n"
+          ]
+        },
+        {
+          "at": 853,
+          "remove": 2,
+          "insert": [
+            "      const state = this.throwState;\n",
+            "      if (!state) return;\n",
+            "      const dt = (now - this.throwTime) / 1000;\n",
+            "      this.throwTime = now;\n"
+          ]
+        },
+        {
+          "at": 859,
+          "remove": 43,
+          "insert": [
+            "      this.throwState = res.atRest ? null : { x: res.x, y: res.y, vx: res.vx, vy: res.vy };\n",
+            "      const top = sp.bounds[res.screen]?.minY;\n",
+            "      const ceiling = res.bounced && fallingVy < 0 && res.vy >= 0 && Number.isFinite(top) && Math.abs(res.y - top) < 0.5;\n",
+            "      this.sendBounds(res.x, res.y, ceiling);\n"
+          ]
+        },
+        {
+          "at": 924,
+          "remove": 6,
+          "insert": [
+            "  onDeskHit(vx, vy, x, y) {\n",
+            "    if (this.inputBusy() || !this.physics?.petCollision) {\n",
+            "      this.sendBounds(this.pos.x, this.pos.y);\n",
+            "      return;\n",
+            "    }\n",
+            "    if (this.throwRef !== null && this.throwState) {\n",
+            "      this.throwState = { x, y, vx, vy };\n",
+            "      this.throwTime = performance.now();\n",
+            "    } else {\n",
+            "      this.startThrow(x, y, vx, vy);\n",
+            "    }\n",
+            "    this.sendBounds(x, y);\n"
+          ]
+        }
+      ]
+    },
+    "collision-link.cjs": {
+      "base": "d95ee740053975cc3889f45bda9e087c7b541902359c7c7a1eca03a25080d4f4",
+      "result": "bbe96632e7c6da9fec5003c244361277b1dd7dff7fa4ad0c85688dca5dce4793",
+      "edits": [
+        {
+          "at": 4,
+          "remove": 1,
+          "insert": [
+            "  return process.platform==='win32'?`\\\\\\\\.\\\\pipe\\\\xiaoxiao-pet-collision-mask-v2-${key}`:path.join(os.tmpdir(),`xiaoxiao-pet-collision-mask-v2-${key}.sock`);\n"
+          ]
+        },
+        {
+          "at": 6,
+          "remove": 12,
+          "insert": [
+            "// Decode only when the video frame or its layout changes. Coordinates are\n",
+            "// physical pixels relative to the sprite anchor, just like the motion packets.\n",
+            "function decodeShape(frame) {\n",
+            "  if (!frame || ![frame.x, frame.y, frame.w, frame.h].every(n => Number.isFinite(n) && Math.abs(n) <= 100000) ||\n",
+            "      frame.w <= 0 || frame.h <= 0 || ![frame.cols, frame.rows].every(n => Number.isInteger(n) && n > 0 && n <= 160) ||\n",
+            "      typeof frame.runs !== 'string' || !frame.runs.length || frame.runs.length > 51200) return null;\n",
+            "  const bytes = Buffer.from(frame.runs, 'base64');\n",
+            "  if (!bytes.length || bytes.length % 3) return null;\n",
+            "  const strips = [], rows = Array.from({ length: frame.rows }, () => []);\n",
+            "  const bounds = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };\n",
+            "  const cw = frame.w / frame.cols, ch = frame.h / frame.rows;\n",
+            "  for (let i = 0; i < bytes.length; i += 3) {\n",
+            "    const row = bytes[i], left = bytes[i + 1], right = bytes[i + 2];\n",
+            "    if (row >= frame.rows || right > frame.cols || left >= right) return null;\n",
+            "    const l = frame.x + (frame.flip ? frame.cols - right : left) * cw;\n",
+            "    const r = frame.x + (frame.flip ? frame.cols - left : right) * cw;\n",
+            "    const t = frame.y + row * ch, b = frame.y + (row + 1) * ch;\n",
+            "    const strip = { l, r, t, b };\n",
+            "    strips.push(strip);\n",
+            "    rows[row].push(strip);\n",
+            "    bounds.l = Math.min(bounds.l, l); bounds.r = Math.max(bounds.r, r);\n",
+            "    bounds.t = Math.min(bounds.t, t); bounds.b = Math.max(bounds.b, b);\n",
+            "  }\n",
+            "  return { bounds, strips, rows, top: frame.y, rowHeight: ch };\n"
+          ]
+        },
+        {
+          "at": 19,
+          "remove": 6,
+          "insert": [
+            "\n",
+            "function overlaps(a, b, x, y) {\n",
+            "  return a.r + x > b.l && a.l + x < b.r && a.b + y > b.t && a.t + y < b.b;\n",
+            "}\n",
+            "\n",
+            "// Only visit rows crossed by the moving strip, including exact endpoint contacts.\n",
+            "function visitStrips(a, b, x, y, dx, dy, visit) {\n",
+            "  const left = x + Math.min(0, dx), right = x + Math.max(0, dx);\n",
+            "  const top = y + Math.min(0, dy) - b.top, bottom = y + Math.max(0, dy) - b.top;\n",
+            "  for (const strip of a.strips) {\n",
+            "    const first = Math.max(0, Math.ceil((strip.t + top) / b.rowHeight) - 1);\n",
+            "    const last = Math.min(b.rows.length - 1, Math.floor((strip.b + bottom) / b.rowHeight));\n",
+            "    for (let i = first; i <= last; i++) {\n",
+            "      for (const other of b.rows[i]) {\n",
+            "        if (strip.r + right >= other.l && strip.l + left <= other.r && visit(strip, other)) return true;\n",
+            "      }\n"
+          ]
+        },
+        {
+          "at": 27,
+          "remove": 1,
+          "insert": [
+            "  return false;\n"
+          ]
+        },
+        {
+          "at": 29,
+          "remove": 1,
+          "insert": [
+            "\n",
+            "function shapesOverlap(a, b, x, y) {\n",
+            "  return overlaps(a.bounds, b.bounds, x, y) &&\n",
+            "    visitStrips(a, b, x, y, 0, 0, (s, t) => overlaps(s, t, x, y));\n",
+            "}\n",
+            "\n",
+            "// The gradient of local overlap area points into the contacted surface. Sampling\n",
+            "// over a few mask cells smooths the staircase normals of an angled silhouette.\n",
+            "function surfaceNormal(a, b, x, y, contact) {\n",
+            "  const radius = Math.min(12, Math.max(2, 3 * Math.min(a.rowHeight, b.rowHeight)));\n",
+            "  function area(ox, oy) {\n",
+            "    let total = 0;\n",
+            "    visitStrips(a, b, ox, oy, 0, 0, (s, t) => {\n",
+            "      const w = Math.min(s.r + ox, t.r) - Math.max(s.l + ox, t.l);\n",
+            "      const h = Math.min(s.b + oy, t.b) - Math.max(s.t + oy, t.t);\n",
+            "      if (w > 0 && h > 0) total += w * h;\n",
+            "    });\n",
+            "    return total;\n",
+            "  }\n",
+            "  let gx = 0, gy = 0;\n",
+            "  for (const offset of [-radius, 0, radius]) {\n",
+            "    const weight = offset === 0 ? 2 : 1;\n",
+            "    gx += weight * (area(x + radius, y + offset) - area(x - radius, y + offset));\n",
+            "    gy += weight * (area(x + offset, y + radius) - area(x + offset, y - radius));\n",
+            "  }\n",
+            "  const length = Math.hypot(gx, gy);\n",
+            "  return length > 1e-6 && gx * contact.nx + gy * contact.ny > 0\n",
+            "    ? { nx: gx / length, ny: gy / length } : contact;\n",
+            "}\n",
+            "\n",
+            "// Entry time of two rectangles along this frame's actual displacement.\n",
+            "// A stationary axis must overlap. Merely sliding along an edge is a miss.\n",
+            "function sweep(a, b, x, y, dx, dy) {\n",
+            "  if (!dx && (a.r + x <= b.l || a.l + x >= b.r)) return null;\n",
+            "  if (!dy && (a.b + y <= b.t || a.t + y >= b.b)) return null;\n",
+            "  const left = (b.l - (a.r + x)) / dx, right = (b.r - (a.l + x)) / dx;\n",
+            "  const top = (b.t - (a.b + y)) / dy, bottom = (b.b - (a.t + y)) / dy;\n",
+            "  const tx = dx ? Math.min(left, right) : -Infinity;\n",
+            "  const ty = dy ? Math.min(top, bottom) : -Infinity;\n",
+            "  const entry = Math.max(tx, ty);\n",
+            "  const exit = Math.min(dx ? Math.max(left, right) : Infinity, dy ? Math.max(top, bottom) : Infinity);\n",
+            "  if (entry > 1 || exit <= Math.max(0, entry)) return null;\n",
+            "  return { time: entry, nx: tx >= ty ? Math.sign(dx) : 0, ny: ty > tx ? Math.sign(dy) : 0 };\n",
+            "}\n",
+            "\n",
+            "// A changed animation can start a step already touching. Find a separating\n",
+            "// distance on the actual silhouette, so a grazing hand isn't pushed back by\n",
+            "// the penetration of the two whole bounding boxes.\n",
+            "function overlapContact(a, b, x, y) {\n",
+            "  if (!shapesOverlap(a, b, x, y)) return null;\n",
+            "  const A = a.bounds, B = b.bounds;\n",
+            "  const nx = A.l + A.r + 2 * x < B.l + B.r ? 1 : -1;\n",
+            "  const ny = A.t + A.b + 2 * y < B.t + B.b ? 1 : -1;\n",
+            "  function separation(sx, sy, hi) {\n",
+            "    let lo = 0;\n",
+            "    while (hi - lo > 0.25) {\n",
+            "      const mid = (lo + hi) / 2;\n",
+            "      if (shapesOverlap(a, b, x - sx * mid, y - sy * mid)) lo = mid;\n",
+            "      else hi = mid;\n",
+            "    }\n",
+            "    return hi;\n",
+            "  }\n",
+            "  const depthX = separation(nx, 0, nx > 0 ? A.r + x - B.l : B.r - A.l - x);\n",
+            "  const depthY = separation(0, ny, ny > 0 ? A.b + y - B.t : B.b - A.t - y);\n",
+            "  return depthX < depthY ? { time: 1, nx, ny: 0, depth: depthX } : { time: 1, nx: 0, ny, depth: depthY };\n",
+            "}\n",
+            "\n",
+            "function movingSegment(previous, current) {\n",
+            "  return previous && previous.shape && previous.enabled && !previous.held &&\n",
+            "    current.flying && previous.size === current.size &&\n",
+            "    Number.isFinite(previous.t) && Number.isFinite(current.t) &&\n",
+            "    current.t > previous.t && current.t - previous.t <= 150;\n",
+            "}\n",
+            "function solveMotion(previous, a, b, previousB) {\n",
+            "  if (!a.enabled || !b.enabled || a.held || b.held || (!a.flying && !b.flying) || !a.shape || !b.shape) return null;\n",
+            "  const bothFly = a.flying && b.flying;\n",
+            "  let ax = a.x, ay = a.y, bx = b.x, by = b.y;\n",
+            "  let startTime, endTime;\n",
+            "  let dax = 0, day = 0, dbx = 0, dby = 0;\n",
+            "  if (bothFly && movingSegment(previous, a) && movingSegment(previousB, b)) {\n",
+            "    const t0 = Math.max(previous.t, previousB.t), t1 = Math.min(a.t, b.t);\n",
+            "    if (t1 > t0) {\n",
+            "      startTime=t0; endTime=t1;\n",
+            "      const at = (p, n, k, t) => p[k] + (n[k] - p[k]) * (t - p.t) / (n.t - p.t);\n",
+            "      ax = at(previous, a, 'x', t0); ay = at(previous, a, 'y', t0);\n",
+            "      bx = at(previousB, b, 'x', t0); by = at(previousB, b, 'y', t0);\n",
+            "      dax = at(previous, a, 'x', t1) - ax; day = at(previous, a, 'y', t1) - ay;\n",
+            "      dbx = at(previousB, b, 'x', t1) - bx; dby = at(previousB, b, 'y', t1) - by;\n",
+            "    }\n",
+            "  } else if (!bothFly && a.flying && previous?.shape && previous.enabled && !previous.held && previous.size === a.size) {\n",
+            "    ax = previous.x; ay = previous.y; dax = a.x - ax; day = a.y - ay;\n",
+            "  } else if (!bothFly && b.flying && previousB?.shape && previousB.enabled && !previousB.held && previousB.size === b.size) {\n",
+            "    bx = previousB.x; by = previousB.y; dbx = b.x - bx; dby = b.y - by;\n",
+            "  }\n",
+            "  const dx = dax - dbx, dy = day - dby, x = ax - bx, y = ay - by;\n",
+            "  let contact = null;\n",
+            "  if ((dx || dy) && sweep(a.shape.bounds, b.shape.bounds, x, y, dx, dy) && !shapesOverlap(a.shape, b.shape, x, y)) {\n",
+            "    visitStrips(a.shape, b.shape, x, y, dx, dy, (strip, other) => {\n",
+            "      const hit = sweep(strip, other, x, y, dx, dy);\n",
+            "      if (hit && hit.time >= 0 && (!contact || hit.time < contact.time)) contact = hit;\n",
+            "    });\n",
+            "  }\n",
+            "  const swept = !!contact;\n",
+            "  // Do not combine one pet's new position with another's older moving sample.\n",
+            "  if (!swept && bothFly && Math.abs(a.t - b.t) > 2) return null;\n",
+            "  contact ??= overlapContact(a.shape, b.shape, a.x - b.x, a.y - b.y);\n",
+            "  if (!contact) return null;\n",
+            "  const { time, depth = 0 } = contact;\n",
+            "  const sx = swept ? x + time*dx : a.x - b.x;\n",
+            "  const sy = swept ? y + time*dy : a.y - b.y;\n",
+            "  const { nx, ny } = surfaceNormal(a.shape, b.shape, sx, sy, contact);\n",
+            "  const relative = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;\n",
+            "  if (relative < 20) return null;\n",
+            "  const m1 = a.size*a.size, m2 = b.size*b.size;\n",
+            "  const impulse = 1.78 * relative / (1 / m1 + 1 / m2);\n",
+            "  const moveA = depth * m2 / (m1 + m2), moveB = depth * m1 / (m1 + m2);\n",
+            "  const at = swept && startTime != null ? startTime + time*(endTime-startTime) : Math.max(a.t||0,b.t||0);\n",
+            "  return {time,at,\n",
+            "    a: {vx:a.vx - impulse/m1*nx, vy:a.vy - impulse/m1*ny,\n",
+            "      dx:(swept ? ax + time*dax - a.x : 0) - contact.nx*moveA,\n",
+            "      dy:(swept ? ay + time*day - a.y : 0) - contact.ny*moveA},\n",
+            "    b: {vx:b.vx + impulse/m2*nx, vy:b.vy + impulse/m2*ny,\n",
+            "      dx:(swept ? bx + time*dbx - b.x : 0) + contact.nx*moveB,\n",
+            "      dy:(swept ? by + time*dby - b.y : 0) + contact.ny*moveB}};\n",
+            "}\n",
+            "\n",
+            "// The current sender may arrive several frames behind its peer. Only test the new\n",
+            "// segment against the peer's bounded history; do not replay the current sender's old segments.\n",
+            "function solveAgainstHistory(a,b) {\n",
+            "  if (!a.flying && b.flying) return null;\n",
+            "  const a0=a.segments.at(-1)?.from;\n",
+            "  if (!a.flying || !b.flying) return solveMotion(a0,a,b);\n",
+            "  let best=null;\n",
+            "  if (a0) for (const {from,to} of b.segments) {\n",
+            "    if (Math.min(a.t,to.t)<=Math.max(a0.t,from.t)) continue;\n",
+            "    const hit=solveMotion(a0,a,to,from);\n",
+            "    if (!hit) continue;\n",
+            "    // Historical velocity determines the impulse, but the correction is applied\n",
+            "    // to the current position of the other renderer.\n",
+            "    hit.b.dx+=to.x-b.x;\n",
+            "    hit.b.dy+=to.y-b.y;\n",
+            "    if (!best || hit.at<best.at) best=hit;\n",
+            "  }\n",
+            "  return best ?? solveMotion(null,a,b);\n",
+            "}\n",
+            "\n",
+            "function framed(socket, onMessage) {\n",
+            "  let buffer = '';\n",
+            "  socket.setEncoding('utf8');\n",
+            "  socket.on('data', chunk => {\n",
+            "    buffer += chunk;\n",
+            "    let end;\n",
+            "    while ((end = buffer.indexOf('\\n')) >= 0) {\n",
+            "      if (end > 65536) return socket.destroy();\n",
+            "      const row = buffer.slice(0, end);\n",
+            "      buffer = buffer.slice(end + 1);\n",
+            "      try { onMessage(JSON.parse(row)); } catch {}\n",
+            "    }\n",
+            "    if (buffer.length > 65536) socket.destroy();\n",
+            "  });\n",
+            "}\n"
+          ]
+        },
+        {
+          "at": 32,
+          "remove": 2,
+          "insert": [
+            "  const states=new Map(),owners=new Map(),clients=new Set();\n",
+            "  let nextImpact = Date.now() * 1000;\n",
+            "  const send=(socket,data)=>{if(socket&&!socket.destroyed&&socket.writable)socket.write(JSON.stringify(data)+'\\n');};\n"
+          ]
+        },
+        {
+          "at": 43,
+          "remove": 1,
+          "insert": [
+            "      const now=Date.now(), known=states.get(id);\n",
+            "      const rendererEpoch=Number.isFinite(s.rendererEpoch) ? s.rendererEpoch : 0;\n",
+            "      if (known && rendererEpoch < known.rendererEpoch) return;\n",
+            "      const previous=known?.rendererEpoch === rendererEpoch ? known : undefined;\n",
+            "      const shape=Object.hasOwn(s,'shape')?decodeShape(s.shape):previous?.shape;\n",
+            "      // An in-flight report can arrive after the broker has resolved a hit\n",
+            "      // but before the renderer has received it. Only accept acknowledged motion.\n",
+            "      const impact = s.impact || 0;\n",
+            "      if ((previous && impact !== previous.impact) || (known && !previous && impact)) return;\n",
+            "      const t = Number.isFinite(s.sampleAt) && Math.abs(s.sampleAt-now) < 1000 ? s.sampleAt : now;\n",
+            "      if (previous && !previous.pending && t <= previous.t && s.flying === previous.flying &&\n",
+            "          s.enabled === previous.enabled && s.held === previous.held && s.size === previous.size) {\n",
+            "        previous.shape = shape;\n",
+            "        return;\n",
+            "      }\n",
+            "      const sample = {...s,rendererEpoch,impact,shape,at:now,t};\n",
+            "      const history = [];\n",
+            "      if (previous && !previous.pending && movingSegment(previous,sample) && previous.flying &&\n",
+            "          previous.geometry === sample.geometry && previous.held === sample.held) {\n",
+            "        history.push(...previous.segments.filter(seg=>seg.to.t>=t-150).slice(-15));\n",
+            "        // Copy only motion data, never references to older history.\n",
+            "        const {segments:_segments,...from}=previous;\n",
+            "        history.push({from,to:sample});\n",
+            "      } else if (previous && !previous.pending && !previous.flying &&\n",
+            "          movingSegment(previous,sample) && previous.geometry === sample.geometry) {\n",
+            "        const {segments:_segments,...from}=previous;\n",
+            "        history.push({from,to:sample});\n",
+            "      }\n",
+            "      const a={...sample,segments:history};states.set(id,a);\n",
+            "      let first=null;\n"
+          ]
+        },
+        {
+          "at": 45,
+          "remove": 9,
+          "insert": [
+            "        if(other===id||b.pending||now-b.at>5000)continue;\n",
+            "        if(b.flying && Math.abs(a.t-b.t)>150)continue;\n",
+            "        const hit=solveAgainstHistory(a,b);if(!hit)continue;\n",
+            "        if(!first||hit.at<first.hit.at)first={other,b,hit};\n"
+          ]
+        },
+        {
+          "at": 55,
+          "remove": 0,
+          "insert": [
+            "      if(!first)return;\n",
+            "      const {other,b,hit}=first;\n",
+            "      const newImpact = ++nextImpact;\n",
+            "      for(const [pid,old,result,peer]of [[id,a,hit.a,other],[other,b,hit.b,id]]){\n",
+            "        const x=old.x+result.dx,y=old.y+result.dy;\n",
+            "        states.set(pid,{...old,x,y,vx:result.vx,vy:result.vy,flying:true,at:now,impact:newImpact,pending:true,segments:[]});\n",
+            "        send(owners.get(pid),{type:'hit',peer,...result,x,y,impact:newImpact,rendererEpoch:old.rendererEpoch});\n",
+            "      }\n",
+            "      onCollision({pair:[id,other],hit});\n"
+          ]
+        },
+        {
+          "at": 56,
+          "remove": 1,
+          "insert": [
+            "    socket.on('close',()=>{clients.delete(socket);if(id&&owners.get(id)===socket){owners.delete(id);states.delete(id);}});\n"
+          ]
+        },
+        {
+          "at": 66,
+          "remove": 1,
+          "insert": [
+            "  let sentShape, sentImpact, sentEpoch;\n",
+            "  const send=()=>{\n",
+            "    if(!connected||!latest||!socket?.writable||socket.writableLength>=65536)return;\n",
+            "    const {shape,...state}=latest;\n",
+            "    if(shape!==sentShape||state.impact!==sentImpact||state.rendererEpoch!==sentEpoch){state.shape=shape;sentShape=shape;sentImpact=state.impact;sentEpoch=state.rendererEpoch;}\n",
+            "    if(Date.now()-latestAt>500&&state.flying)Object.assign(state,{flying:false,vx:0,vy:0});\n",
+            "    socket.write(JSON.stringify({type:'state',state})+'\\n');\n",
+            "  };\n"
+          ]
+        },
+        {
+          "at": 70,
+          "remove": 1,
+          "insert": [
+            "    framed(socket,msg=>{if(msg.type==='ready'){connected=true;sentShape=undefined;sentImpact=undefined;sentEpoch=undefined;onStatus(true);send();}else if(msg.type==='hit')onHit(msg);});\n"
+          ]
+        },
+        {
+          "at": 76,
+          "remove": 1,
+          "insert": [
+            "function body(s) {\n",
+            "  if (!s.shape) return null;\n",
+            "  const { l, r, t, b } = s.shape.bounds;\n",
+            "  return { l: s.x + l, r: s.x + r, t: s.y + t, b: s.y + b };\n",
+            "}\n",
+            "\n",
+            "module.exports = { pipeName, body, solve: (a, b) => solveMotion(null, a, b), solveMotion, decodeShape, startBroker, connectRole };\n"
+          ]
+        }
+      ]
+    }
+  },
+  "adds": {
+    "collision-frame.js": "0bc6a647007c232a3a2b94ef5e1d91a0aa01438aa44f82be84993573317fb13c",
+    "flight-presenter.cjs": "b478e2401f600d4561df0e2b339366e01f0fe4b02683a917cae434d9a8a37dce",
+    "flight-presenter.cs": "fd990f7b8c220ccc861f9f3b1f8d6108214b06159e3703f26efb8c59192e65b0"
+  }
+}
