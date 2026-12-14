@@ -2,25 +2,26 @@
 
 [小小桌宠](../README.md) 的第二个版本：Windows 电脑版加安卓手机版，同样基于 **[PC2005-cloud](https://github.com/PC2005-cloud)** 的 **[dsh-pet](https://github.com/PC2005-cloud/dsh-pet)** 改造，保留原 MIT 许可。
 
-当前版本：**电脑版 v1.1.0 · 手机版 v0.4.8 · 九个角色**。
+当前版本：**电脑版 v1.1.1 · 手机版 v0.4.8 · 九个角色**。
 
 ## 下载
 
-在 [最新发布页](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) 下载。第一次使用只需要看前两项：
-
-| 文件 | 给谁用 | 大小 |
+| 版本 | 下载 | 说明 |
 |---|---|---|
-| `xiaoxiao2-setup-win-x64.exe` | **电脑版完整安装包**。没装过的人下载这个；安装后在系统应用列表里可卸载。数据保存在 `%USERPROFILE%\.xiaoxiao2`。 | 约 580 MB |
-| `xiaoxiao2-android-v0.4.8.apk` | **手机版**。Android 8.0 及以上，安装后允许悬浮显示。包名 `com.xiaoxiao2.pet.mobile`，可以和小小桌宠手机版同时安装。 | 约 175 MB |
-| `xiaoxiao2-update-v1.1.0.zip` | **电脑版更新包**。已经装了小小桌宠2（v1.0.x）的人下载这个，解压后双击「更新.cmd」，只更新改动的部分；你的角色大小、位置、人设和聊天设置会保留。 | 约 75 MB |
-| `xiaoxiao2-android-v0.4.8-source.zip` | 手机版完整源码和角色素材，自己构建时才需要。 | 约 175 MB |
-| `SHA256.txt` | 校验值。 | |
+| **Windows v1.1.1** | [x64 便携完整包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.1/xiaoxiao2-windows-v1.1.1-portable-x64.zip) | 解压到新文件夹，退出旧版后运行 `小小桌宠2.exe`；不覆盖旧安装。 |
+| **Android v0.4.8** | [APK](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-android-v0.4.8.apk) | 安卓 8.0 及以上，安装后允许悬浮显示。包名 `com.xiaoxiao2.pet.mobile`。 |
+| Windows v1.1.0 | [旧安装包与更新包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 保留用于回退；同页还可下载安卓版源码。 |
 
-电脑版和手机版互相独立，更新包只适用于电脑版。
+两端独立更新，[Windows v1.1.1 发布页](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.1)提供更新说明和 SHA-256 校验值。
 
 ## 九个角色
 
 蓝毛小女仆、橙毛大小姐、黄毛该溜子、白毛小龙娘、黑毛小狐狸、奶茶千金、北美大豆包、豆小妹、中二少女。
+
+## Windows v1.1.1 的变化
+
+- 改进桌宠轮廓碰撞和 Windows 飞行，修复提前弹开、双向高速漏撞，以及抓停和窗口重载后的状态异常。
+- Android 本次没有更新。
 
 ## v1.1.0 / 手机 v0.4.8 的变化
 
