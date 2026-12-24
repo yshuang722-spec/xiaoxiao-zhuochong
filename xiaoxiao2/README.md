@@ -2,17 +2,31 @@
 
 [小小桌宠](../README.md) 的第二个版本：Windows 电脑版加安卓手机版，同样基于 **[PC2005-cloud](https://github.com/PC2005-cloud)** 的 **[dsh-pet](https://github.com/PC2005-cloud/dsh-pet)** 改造，保留原 MIT 许可。
 
-当前版本：**电脑版 v1.1.1 · 手机版 v0.4.8 · 九个角色**。
+当前正式发布：**Windows v1.1.1 · Android v0.4.8 · macOS Apple Silicon v1.1.0**；共九个角色。
 
-## 下载
+## 下载：小小桌宠2
 
-| 版本 | 下载 | 说明 |
+各平台独立更新；正式版适合日常使用，测试版用于体验和反馈。
+
+### 正式版
+
+| 平台 | 当前正式发布 | 说明 |
 |---|---|---|
-| **Windows v1.1.1** | [x64 便携完整包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.1/xiaoxiao2-windows-v1.1.1-portable-x64.zip) | 解压到新文件夹，退出旧版后运行 `小小桌宠2.exe`；不覆盖旧安装。 |
-| **Android v0.4.8** | [APK](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-android-v0.4.8.apk) | 安卓 8.0 及以上，安装后允许悬浮显示。包名 `com.xiaoxiao2.pet.mobile`。 |
-| Windows v1.1.0 | [旧安装包与更新包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 保留用于回退；同页还可下载安卓版源码。 |
+| Windows x64 | [v1.1.1 便携包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.1/xiaoxiao2-windows-v1.1.1-portable-x64.zip) · [发布说明](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.1) | 退出旧版后解压到新文件夹，运行 `小小桌宠2.exe`。 |
+| Android 8.0 及以上 | [v0.4.8 APK](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-android-v0.4.8.apk) · [发布说明及源码](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 普通版；安装后按提示允许悬浮显示。 |
+| macOS Apple Silicon | [v1.1.0 DMG](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-v1.1.0-macos-arm64.dmg) · [发布说明](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 已发布，但未经 Apple 公证，且未进行 Mac 实机运行测试。 |
 
-两端独立更新，[Windows v1.1.1 发布页](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.1)提供更新说明和 SHA-256 校验值。
+### 测试版
+
+| 平台 | 测试发布 | 说明 |
+|---|---|---|
+| Android | [本机 AI test.3](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.3) · [连接指南](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/android-v0.4.8-localapi-test.1/android-localai-guide-zh.txt) | 用于连接手机上的本地模型服务；需自备服务和模型。test.3 包内版本号仍显示 test.2；签名与 test.2 不同，安装前请阅读发布页。 |
+| Android | [本机 AI test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.1) | 较早的测试版，供查阅和回退。 |
+| Windows x64 | [v1.1.1 test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-windows-v1.1.1-test.1) | 已有对应的 v1.1.1 正式版，日常使用请选择正式版。 |
+
+[全部发布和历史版本](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases) · [返回项目首页](../README.md)
+
+> 早先的小小桌宠 v1.0.x（六角色）和安卓 v0.x 发布已经下架。
 
 ## 九个角色
 
