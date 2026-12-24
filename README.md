@@ -6,7 +6,7 @@ Windows 桌面宠物客户端，当前主推版本是 **小小桌宠2**，见下
 
 ## 下载：小小桌宠2
 
-各平台独立更新；正式版为已正式发布的版本，测试版用于体验和反馈。各平台验证情况见下方说明。
+各平台独立更新，验证情况见下方说明。
 
 ### 正式版
 
@@ -15,14 +15,6 @@ Windows 桌面宠物客户端，当前主推版本是 **小小桌宠2**，见下
 | Windows x64 | [v1.1.1 便携包](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.1/xiaoxiao2-windows-v1.1.1-portable-x64.zip) · [发布说明](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.1) | 退出旧版后解压到新文件夹，运行 `小小桌宠2.exe`。 |
 | Android 8.0 及以上 | [v0.4.8 APK](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-android-v0.4.8.apk) · [发布说明及源码](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 普通版；安装后按提示允许悬浮显示。 |
 | macOS Apple Silicon | [v1.1.0 DMG](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/xiaoxiao2-v1.1.0/xiaoxiao2-v1.1.0-macos-arm64.dmg) · [发布说明](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-v1.1.0) | 已发布，但未经 Apple 公证，且未进行 Mac 实机运行测试。 |
-
-### 测试版
-
-| 平台 | 测试发布 | 说明 |
-|---|---|---|
-| Android | [本机 AI test.3](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.3) · [连接指南](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/android-v0.4.8-localapi-test.1/android-localai-guide-zh.txt) | 用于连接手机上的本地模型服务；需自备服务和模型。test.3 包内版本号仍显示 test.2；签名与 test.2 不同，安装前请阅读发布页。 |
-| Android | [本机 AI test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.1) | 较早的测试版，供查阅。 |
-| Windows x64 | [v1.1.1 test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-windows-v1.1.1-test.1) | 已有对应的 v1.1.1 正式版，日常使用请选择正式版。 |
 
 [全部发布和历史版本](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases) · [小小桌宠2 详细说明](xiaoxiao2/README.md)
 
