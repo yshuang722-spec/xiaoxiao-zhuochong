@@ -6,7 +6,7 @@
 
 ## 下载：小小桌宠2
 
-各平台独立更新；正式版适合日常使用，测试版用于体验和反馈。
+各平台独立更新；正式版为已正式发布的版本，测试版用于体验和反馈。各平台验证情况见下方说明。
 
 ### 正式版
 
@@ -21,7 +21,7 @@
 | 平台 | 测试发布 | 说明 |
 |---|---|---|
 | Android | [本机 AI test.3](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.3) · [连接指南](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/download/android-v0.4.8-localapi-test.1/android-localai-guide-zh.txt) | 用于连接手机上的本地模型服务；需自备服务和模型。test.3 包内版本号仍显示 test.2；签名与 test.2 不同，安装前请阅读发布页。 |
-| Android | [本机 AI test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.1) | 较早的测试版，供查阅和回退。 |
+| Android | [本机 AI test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/android-v0.4.8-localapi-test.1) | 较早的测试版，供查阅。 |
 | Windows x64 | [v1.1.1 test.1（历史测试版）](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases/tag/xiaoxiao2-windows-v1.1.1-test.1) | 已有对应的 v1.1.1 正式版，日常使用请选择正式版。 |
 
 [全部发布和历史版本](https://github.com/yshuang722-spec/xiaoxiao-zhuochong/releases) · [返回项目首页](../README.md)
